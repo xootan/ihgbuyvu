@@ -1,0 +1,197 @@
+import java.util.*;
+import java.time.LocalDate;
+
+public class Games4Rent {
+
+    static Scanner sc = new Scanner(System.in);
+
+    static ArrayList<String> users = new ArrayList<>();
+    static ArrayList<String> pass = new ArrayList<>();
+
+    static String[] games = {
+        "Assetto Corsa","Cyberpunk 2077","Stardew Valley","Dark Souls Remastered",
+        "Elden Ring","Disco Elysium","Alien: Isolation","Outlast 2",
+        "Black Myth: Wukong","ARK: Survival Evolved","Hogwarts Legacy","Metro 2033 Redux",
+        "Sekiro","Ghost of Tsushima","Terraria"
+    };
+
+    public static void main(String[] args) {
+
+        System.out.println("===== WELCOME TO Games4Rent =====");
+        System.out.println("Borrow and enjoy your favorite games!\n");
+
+        while (true) {
+            System.out.println("1. Sign Up");
+            System.out.println("2. Login");
+            System.out.print("Choose Option: ");
+            int c = sc.nextInt();
+            sc.nextLine();
+
+            // ================= SIGN UP =================
+            if (c == 1) {
+
+                System.out.print("Enter a username: ");
+                String u = sc.nextLine();
+
+                // ❗ CHECK DUPLICATE USERNAME
+                if (users.contains(u)) {
+                    System.out.println("Username already taken! Please choose another.\n");
+                } else {
+
+                    System.out.print("Enter a password: ");
+                    String p = sc.nextLine();
+
+                    users.add(u);
+                    pass.add(p);
+
+                    System.out.println("Account created! Username: " + u + "\n");
+                }
+            }
+
+            // ================= LOGIN =================
+            else if (c == 2 && users.size() > 0) {
+
+                System.out.print("Username: ");
+                String u = sc.nextLine();
+
+                System.out.print("Password: ");
+                String p = sc.nextLine();
+
+                boolean userExists = false;
+                boolean passCorrect = false;
+
+                for (int i = 0; i < users.size(); i++) {
+                    if (users.get(i).equals(u)) {
+                        userExists = true;
+                        if (pass.get(i).equals(p)) {
+                            passCorrect = true;
+                        }
+                        break;
+                    }
+                }
+
+                if (!userExists) {
+                    System.out.println("Username does not exist!\n");
+                }
+                else if (!passCorrect) {
+                    System.out.println("Incorrect password!\n");
+                }
+                else {
+                    System.out.println("Login successful!\n");
+                    borrow();
+                    return;
+                }
+            }
+
+            else {
+                System.out.println("Sign up first!\n");
+            }
+        }
+    }
+
+    // ================= BORROW SYSTEM =================
+    static void borrow() {
+
+        while (true) {
+
+            System.out.println("\n=== AVAILABLE GAMES ===");
+            for (int i = 0; i < games.length; i++) {
+                System.out.println((i + 1) + ". " + games[i] + " - Php 60 + 15/day");
+            }
+
+            System.out.print("Choose Game Number: ");
+            int g = sc.nextInt() - 1;
+            sc.nextLine();
+
+            if (g < 0 || g >= games.length) {
+                System.out.println("Invalid choice!");
+                continue;
+            }
+
+            System.out.print("Full Name: ");
+            String name = sc.nextLine();
+
+            // ===== CONTACT VALIDATION =====
+            String contact;
+            while (true) {
+                System.out.print("Contact Number: ");
+                contact = sc.nextLine();
+
+                if (contact.matches("[0-9]+")) {
+                    break;
+                } else {
+                    System.out.println("Invalid input! Numbers only.");
+                }
+            }
+
+            LocalDate today = LocalDate.now();
+            System.out.println("Borrow Date: " + today);
+
+            System.out.print("Number of days: ");
+            int d = sc.nextInt();
+            sc.nextLine();
+
+            LocalDate returnDate = today.plusDays(d);
+
+            double basePrice = 60;
+            double perDay = 15;
+            double total = basePrice + (perDay * d);
+
+            // ===== PAYMENT SYSTEM =====
+            String method = "";
+
+            while (true) {
+                System.out.println("\n=== PAYMENT METHODS ===");
+                System.out.println("1. GCash");
+                System.out.println("2. PayMaya");
+                System.out.println("3. Card");
+                System.out.println("4. Cancel Transaction");
+                System.out.print("Choose: ");
+
+                String pay = sc.nextLine();
+
+                if (pay.equals("4")) {
+                    System.out.println("Transaction cancelled.\n");
+                    return;
+                }
+
+                if (pay.equals("1") || pay.equals("2") || pay.equals("3")) {
+
+                    method = pay.equals("1") ? "GCash"
+                            : pay.equals("2") ? "PayMaya"
+                            : "Card";
+
+                    System.out.println("Payment selected: " + method);
+
+                    System.out.print("Type 'pay now' to confirm or 'cancel' to go back: ");
+                    String confirm = sc.nextLine().toLowerCase();
+
+                    if (confirm.equals("pay now")) {
+                        break;
+                    } else if (confirm.equals("cancel")) {
+                        System.out.println("Returning to payment menu...\n");
+                    } else {
+                        System.out.println("Invalid input.\n");
+                    }
+                } else {
+                    System.out.println("Invalid payment option.\n");
+                }
+            }
+
+            // ===== RECEIPT =====
+            System.out.println("\n===== RECEIPT =====");
+            System.out.println("Name: " + name);
+            System.out.println("Game: " + games[g]);
+            System.out.println("Borrow: " + today);
+            System.out.println("Return: " + returnDate);
+            System.out.println("Base Price: Php 60");
+            System.out.println("Per Day: Php 15");
+            System.out.println("Days: " + d);
+            System.out.println("Total: Php " + total);
+            System.out.println("Payment: " + method);
+            System.out.println("====================");
+
+            return;
+        }
+    }
+}
